@@ -276,6 +276,12 @@ a { color: var(--acento); }
 .preco-depois { margin-top: 14px; font-size: 22px; color: var(--texto-2); }
 .preco-depois strong { color: var(--texto); font-weight: 700; }
 .preco-nota { margin-top: 8px; color: var(--texto-2); max-width: 30em; }
+.lancamento {
+  margin-top: 20px; max-width: 30em; padding: 14px 16px 14px 18px;
+  background: var(--acento-suave); color: var(--texto); border-left: 3px solid var(--acento); border-radius: 4px 12px 12px 4px;
+  font-size: 15px; line-height: 1.45;
+}
+.lancamento-form { margin: 0 0 28px; max-width: none; }
 .preco .btn { margin-top: 28px; }
 .preco-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .preco-lista li {
