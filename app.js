@@ -8,13 +8,51 @@ document.documentElement.classList.add('js');
 
 /* Cartões do e-mail aparecem quando a amostra entra na tela */
 (() => {
-  const lista = document.querySelector('.licitacoes');
-  if (!lista) return;
-  if (!('IntersectionObserver' in window)) { lista.classList.add('visivel'); return; }
+  const listas = document.querySelectorAll('.licitacoes');
+  const secao = document.getElementById('amostra');
+  if (!listas.length || !secao) return;
+  const mostrar = () => listas.forEach((l) => l.classList.add('visivel'));
+  if (!('IntersectionObserver' in window)) { mostrar(); return; }
   const obs = new IntersectionObserver((itens) => {
-    if (itens.some((i) => i.isIntersecting)) { lista.classList.add('visivel'); obs.disconnect(); }
+    if (itens.some((i) => i.isIntersecting)) { mostrar(); obs.disconnect(); }
   }, { rootMargin: '0px 0px -15% 0px' });
-  obs.observe(lista);
+  obs.observe(secao);
+})();
+
+/* Abas da amostra por área. Sem JS, todas as áreas aparecem uma embaixo da outra. */
+(() => {
+  const lista = document.querySelector('.abas');
+  if (!lista) return;
+  const abas = [...lista.querySelectorAll('[role="tab"]')];
+  const painel = (aba) => document.getElementById(aba.getAttribute('aria-controls'));
+  function selecionar(alvo, focar) {
+    abas.forEach((aba) => {
+      const ativa = aba === alvo;
+      aba.setAttribute('aria-selected', String(ativa));
+      aba.tabIndex = ativa ? 0 : -1;
+      const p = painel(aba);
+      p.hidden = !ativa;
+      if (ativa) { p.classList.remove('trocou'); void p.offsetWidth; p.classList.add('trocou'); }
+    });
+    if (focar) alvo.focus();
+  }
+  abas.forEach((aba, i) => {
+    aba.addEventListener('click', () => selecionar(aba, false));
+    aba.addEventListener('keydown', (ev) => {
+      const ir = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: abas.length - 1 }[ev.key];
+      if (ir === undefined) return;
+      ev.preventDefault();
+      selecionar(abas[(ir + abas.length) % abas.length], true);
+    });
+  });
+  abas.forEach((aba) => {
+    const p = painel(aba);
+    p.setAttribute('role', 'tabpanel');
+    p.setAttribute('aria-labelledby', aba.id);
+    p.tabIndex = 0;
+  });
+  lista.hidden = false;
+  selecionar(abas.find((a) => a.getAttribute('aria-selected') === 'true') || abas[0], false);
 })();
 
 /* Formulário de cadastro */
@@ -113,7 +151,7 @@ document.documentElement.classList.add('js');
   }
   function validarNichos() {
     const ok = form.querySelectorAll('input[name="nichos"]:checked').length > 0;
-    return marcar(nichos, $('nichos-erro'), ok ? '' : 'Escolha pelo menos um: serviço ou material.');
+    return marcar(nichos, $('nichos-erro'), ok ? '' : 'Marque pelo menos uma opção, em qualquer área.');
   }
   function validarAceite() {
     return marcar(aceite, $('aceite-erro'), aceite.checked ? '' : 'Marque a concordância para receber o alerta.');
